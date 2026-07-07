@@ -1,0 +1,103 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>预订 - {{ package.name }}</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'logo/favicon.png' %}">
+    <style>
+        body { background: #f8f9fa; }
+        .booking-wrapper { min-height: 100vh; padding: 60px 0; }
+        .booking-card { background: #fff; border-radius: 8px; padding: 40px; box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+        .booking-card h2 { color: #333; margin-bottom: 10px; }
+        .booking-card .package-summary { background: #fff8f0; padding: 20px; border-radius: 6px; margin-bottom: 30px; border-left: 4px solid #f4a137; }
+        .booking-card .package-summary h4 { margin: 0 0 10px; color: #333; }
+        .booking-card .package-summary .price { font-size: 22px; color: #e74c3c; font-weight: bold; }
+        .booking-card .package-summary .price .original { font-size: 16px; color: #999; text-decoration: line-through; margin-right: 10px; font-weight: normal; }
+        .booking-card .form-group { margin-bottom: 20px; }
+        .booking-card label { font-weight: 500; color: #555; }
+        .booking-card .btn-primary { background: #f4a137; border: none; width: 100%; padding: 12px; font-size: 16px; }
+        .booking-card .btn-primary:hover { background: #e08e2a; }
+        .booking-card .back-link { display: block; text-align: center; margin-top: 20px; color: #888; }
+        .booking-card .back-link a { color: #f4a137; }
+        .price-calc { background: #f0f9f0; padding: 15px; border-radius: 6px; margin-top: 15px; display: none; }
+        .price-calc.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container booking-wrapper">
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <div class="booking-card">
+                    <h2>确认预订信息</h2>
+
+                    <div class="package-summary">
+                        <h4>{{ package.name }}</h4>
+                        <p><i class="fa fa-map-marker"></i> {{ package.destination }} | {{ package.duration }}</p>
+                        <p class="price">
+                            {% if package.discount_price %}
+                                <span class="original">¥{{ package.original_price }}</span> ¥{{ package.discount_price }} /人
+                            {% else %}
+                                ¥{{ package.original_price }} /人
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <form method="POST" id="bookingForm">
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <ul class="errorlist" style="color:#e74c3c;list-style:none;padding:0;margin:5px 0;">
+                                    {% for err in field.errors %}
+                                        <li>{{ err }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+
+                        <div class="price-calc {% if form.num_people.value %}show{% endif %}" id="priceCalc">
+                            <p style="margin:0;font-size:16px;">
+                                单价：<strong id="unitPrice">{% if package.discount_price %}{{ package.discount_price }}{% else %}{{ package.original_price }}{% endif %}</strong> 元 ×
+                                <strong id="peopleCount">{{ form.num_people.value|default:1 }}</strong> 人
+                                = <strong id="totalPrice" style="color:#e74c3c;font-size:22px;">0</strong> 元
+                            </p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">确认预订</button>
+                    </form>
+
+                    <div class="back-link">
+                        <a href="{% url 'index' %}">&larr; 返回首页</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/jquery.js' %}"></script>
+    <script>
+        $(function() {
+            var unitPrice = parseFloat($('#unitPrice').text()) || 0;
+
+            function updatePrice() {
+                var people = parseInt($('#id_num_people').val()) || 1;
+                if (people < 1) people = 1;
+                $('#peopleCount').text(people);
+                var total = (unitPrice * people).toFixed(2);
+                $('#totalPrice').text(total);
+                $('#priceCalc').addClass('show');
+            }
+
+            $('#id_num_people').on('input change', updatePrice);
+            updatePrice();
+        });
+    </script>
+</body>
+</html>

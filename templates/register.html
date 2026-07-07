@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>注册 - 旅游网</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'logo/favicon.png' %}">
+    <style>
+        body { background: #f8f9fa; }
+        .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 0; }
+        .auth-card { background: #fff; border-radius: 8px; padding: 40px; width: 460px; box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+        .auth-card h2 { text-align: center; margin-bottom: 30px; color: #333; }
+        .auth-card .form-group { margin-bottom: 20px; }
+        .auth-card label { font-weight: 500; color: #555; }
+        .auth-card .btn-primary { background: #f4a137; border: none; width: 100%; padding: 12px; font-size: 16px; }
+        .auth-card .btn-primary:hover { background: #e08e2a; }
+        .auth-card .auth-link { text-align: center; margin-top: 20px; color: #888; }
+        .auth-card .auth-link a { color: #f4a137; }
+        .auth-card .error-msg { color: #e74c3c; text-align: center; margin-bottom: 15px; background: #fde8e8; padding: 10px; border-radius: 4px; }
+        .auth-card .help-text { font-size: 13px; color: #888; margin-top: 5px; }
+        .auth-card .errorlist { color: #e74c3c; list-style: none; padding: 0; margin: 5px 0; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <h2>用户注册</h2>
+            {% if messages %}
+                {% for msg in messages %}
+                    <p class="error-msg">{{ msg }}</p>
+                {% endfor %}
+            {% endif %}
+            <form method="POST">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for err in field.errors %}
+                                <li>{{ err }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <div class="help-text">{{ field.help_text }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">注 册</button>
+            </form>
+            <div class="auth-link">
+                已有账号？<a href="{% url 'login' %}">去登录</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
